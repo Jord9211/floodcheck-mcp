@@ -1,0 +1,72 @@
+# @jordysupport/floodcheck-mcp
+
+Open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for **FloodCheck API v3.0** by JordySupport LLC.
+
+Give AI assistants (Claude Desktop, Cursor, Windsurf, Antigravity, custom MCP agents) instant access to US FEMA NFHL flood zones, FIRM panels, LOMA/LOMR map amendments, LiMWA Coastal A flags, USFWS CBRA, FEMA CRS automatic discounts, NOAA/NHC SLOSH storm-surge depths, multi-state evacuation zones, USGS elevation, FEMA NRI tract scores, OpenFEMA disaster history, and batch enrichment.
+
+## Exposed Tools (v3.0)
+
+| Tool | Endpoint | Description |
+|---|---|---|
+| `floodcheck_zone` | `GET /v1/flood-zone` | FEMA NFHL flood zone by `lat` / `lon` (supports `format: "json" \| "geojson"`) |
+| `floodcheck_by_address` | `GET /v1/flood-zone/by-address` | Geocode US address + FEMA NFHL flood zone (`format: "json" \| "geojson"`) |
+| `floodcheck_storm_surge` | `GET /v1/storm-surge` | Multi-state hurricane evacuation zone by `address` or `lat`/`lon` (`format`) |
+| `floodcheck_surge_depth` | `GET /v1/surge-depth` | NOAA/NHC SLOSH MOM inundation depth (CONUS, PR, USVI, HI, SoCal) with optional `category` `1..5` (`format`) |
+| `floodcheck_risk_summary` | `GET /v1/risk-summary` | Full composite v3.0 risk report + 0–100 score + UI findings (`format`) |
+| `floodcheck_batch_risk` | `POST /v1/risk-summary/batch` | Enrich 1–100 addresses or coordinates in one call (`format: "json" \| "geojson"`) |
+
+## Configuration
+
+### Mode 1: RapidAPI Gateway (Default for Public Users)
+
+| Environment Variable | Default | Description |
+|---|---|---|
+| `FLOODCHECK_RAPIDAPI_KEY` | *(required)* | Your RapidAPI subscription key (`X-RapidAPI-Key`) |
+| `FLOODCHECK_RAPIDAPI_HOST` | `floodcheck-api-v1-1.p.rapidapi.com` | RapidAPI host header (`X-RapidAPI-Host`) |
+| `FLOODCHECK_BASE_URL` | `https://floodcheck-api-v1-1.p.rapidapi.com` | API base URL |
+
+```json
+{
+  "mcpServers": {
+    "floodcheck": {
+      "command": "npx",
+      "args": ["-y", "@jordysupport/floodcheck-mcp"],
+      "env": {
+        "FLOODCHECK_RAPIDAPI_KEY": "YOUR_RAPIDAPI_KEY",
+        "FLOODCHECK_RAPIDAPI_HOST": "floodcheck-api-v1-1.p.rapidapi.com",
+        "FLOODCHECK_BASE_URL": "https://floodcheck-api-v1-1.p.rapidapi.com"
+      }
+    }
+  }
+}
+```
+
+### Mode 2: Direct Railway Origin (App Secret)
+
+| Environment Variable | Default | Description |
+|---|---|---|
+| `FLOODCHECK_BASE_URL` | `https://floodcheck-api-production.up.railway.app` | Direct Railway origin |
+| `FLOODCHECK_APP_SECRET` | *(required)* | `X-Web-App-Secret` header value |
+
+```json
+{
+  "mcpServers": {
+    "floodcheck": {
+      "command": "npx",
+      "args": ["-y", "@jordysupport/floodcheck-mcp"],
+      "env": {
+        "FLOODCHECK_BASE_URL": "https://floodcheck-api-production.up.railway.app",
+        "FLOODCHECK_APP_SECRET": "YOUR_APP_SECRET"
+      }
+    }
+  }
+}
+```
+
+## Local Build & Test
+
+```bash
+npm install
+npm run build
+npm test
+```
