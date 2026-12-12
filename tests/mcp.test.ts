@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import {
+  DEFAULT_API_BASE_URL,
   DEFAULT_RAILWAY_BASE_URL,
   DEFAULT_RAPIDAPI_BASE_URL,
   DEFAULT_RAPIDAPI_HOST,
@@ -72,7 +73,17 @@ async function connectTestClient(options: {
 }
 
 describe("floodcheck-mcp config resolution", () => {
-  it("defaults to RapidAPI gateway mode when FLOODCHECK_RAPIDAPI_KEY is set", () => {
+  it("defaults to direct api.floodcheck.us mode when FLOODCHECK_API_KEY is set", () => {
+    const cfg = resolveFloodCheckConfig({
+      FLOODCHECK_API_KEY: "fc_live_test_key",
+    });
+    assert.equal(cfg.mode, "api_key");
+    assert.equal(cfg.baseUrl, DEFAULT_API_BASE_URL);
+    assert.equal(cfg.headers["X-API-Key"], "fc_live_test_key");
+    assert.equal(cfg.headers["X-RapidAPI-Key"], undefined);
+  });
+
+  it("supports RapidAPI gateway mode when FLOODCHECK_RAPIDAPI_KEY is set", () => {
     const cfg = resolveFloodCheckConfig({
       FLOODCHECK_RAPIDAPI_KEY: "test-rapid-key",
     });
@@ -93,7 +104,7 @@ describe("floodcheck-mcp config resolution", () => {
     assert.equal(cfg.headers["X-RapidAPI-Key"], undefined);
   });
 
-  it("throws when neither RapidAPI key nor App secret is set", () => {
+  it("throws when no credentials are set", () => {
     assert.throws(() => resolveFloodCheckConfig({}), /credentials not configured/i);
   });
 });
@@ -198,6 +209,28 @@ describe("floodcheck-mcp server tools", () => {
       const batchBody = JSON.parse(recorded[5].body ?? "{}") as { items: unknown[]; format: string };
       assert.equal(batchBody.format, "geojson");
       assert.equal(batchBody.items.length, 2);
+    } finally {
+      await close();
+    }
+  });
+
+  it("sends X-API-Key against api.floodcheck.us in Direct API mode", async () => {
+    const recorded: RecordedRequest[] = [];
+    const { client, close } = await connectTestClient({
+      env: { FLOODCHECK_API_KEY: "fc_live_abc123" },
+      fetch: createMockFetch(recorded, 200, { risk: { score: 80 } }),
+    });
+
+    try {
+      const res = await client.callTool({
+        name: "floodcheck_risk_summary",
+        arguments: { address: "326 W Marion Ave, Punta Gorda, FL 33950" },
+      });
+      assert.equal(res.isError, undefined);
+      assert.equal(recorded.length, 1);
+      assert.ok(recorded[0].url.startsWith(`${DEFAULT_API_BASE_URL}/v1/risk-summary?`));
+      assert.equal(recorded[0].headers["x-api-key"], "fc_live_abc123");
+      assert.equal(recorded[0].headers["x-rapidapi-key"], undefined);
     } finally {
       await close();
     }

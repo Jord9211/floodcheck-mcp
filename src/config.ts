@@ -1,9 +1,10 @@
+export const DEFAULT_API_BASE_URL = "https://api.floodcheck.us";
 export const DEFAULT_RAPIDAPI_BASE_URL = "https://floodcheck-api-v1-1.p.rapidapi.com";
 export const DEFAULT_RAPIDAPI_HOST = "floodcheck-api-v1-1.p.rapidapi.com";
 export const DEFAULT_RAILWAY_BASE_URL = "https://floodcheck-api-production.up.railway.app";
 export const DEFAULT_TIMEOUT_MS = 30_000;
 
-export type AuthMode = "rapidapi" | "direct";
+export type AuthMode = "api_key" | "rapidapi" | "direct";
 
 export interface FloodCheckMcpConfig {
   baseUrl: string;
@@ -23,6 +24,7 @@ export function resolveFloodCheckConfig(
   overrideTimeoutMs?: number
 ): FloodCheckMcpConfig {
   const baseUrlEnv = cleanEnv(env.FLOODCHECK_BASE_URL);
+  const directApiKey = cleanEnv(env.FLOODCHECK_API_KEY);
   const rapidApiKey = cleanEnv(env.FLOODCHECK_RAPIDAPI_KEY);
   const rapidApiHost = cleanEnv(env.FLOODCHECK_RAPIDAPI_HOST) ?? DEFAULT_RAPIDAPI_HOST;
   const appSecret = cleanEnv(env.FLOODCHECK_APP_SECRET);
@@ -32,10 +34,11 @@ export function resolveFloodCheckConfig(
     overrideTimeoutMs ??
     (Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : DEFAULT_TIMEOUT_MS);
 
-  const prefersDirect =
-    Boolean(appSecret) && (!rapidApiKey || Boolean(baseUrlEnv?.includes("railway.app")));
+  const prefersRailway =
+    Boolean(appSecret) &&
+    ((!directApiKey && !rapidApiKey) || Boolean(baseUrlEnv?.includes("railway.app")));
 
-  if (prefersDirect && appSecret) {
+  if (prefersRailway && appSecret) {
     return {
       baseUrl: (baseUrlEnv ?? DEFAULT_RAILWAY_BASE_URL).replace(/\/+$/, ""),
       mode: "direct",
@@ -47,7 +50,10 @@ export function resolveFloodCheckConfig(
     };
   }
 
-  if (rapidApiKey) {
+  const prefersRapidApi =
+    Boolean(rapidApiKey) && (!directApiKey || Boolean(baseUrlEnv?.includes("rapidapi.com")));
+
+  if (prefersRapidApi && rapidApiKey) {
     return {
       baseUrl: (baseUrlEnv ?? DEFAULT_RAPIDAPI_BASE_URL).replace(/\/+$/, ""),
       mode: "rapidapi",
@@ -60,8 +66,20 @@ export function resolveFloodCheckConfig(
     };
   }
 
+  if (directApiKey) {
+    return {
+      baseUrl: (baseUrlEnv ?? DEFAULT_API_BASE_URL).replace(/\/+$/, ""),
+      mode: "api_key",
+      headers: {
+        Accept: "application/json",
+        "X-API-Key": directApiKey,
+      },
+      timeoutMs,
+    };
+  }
+
   throw new Error(
-    "FloodCheck credentials not configured. Set FLOODCHECK_RAPIDAPI_KEY (RapidAPI gateway mode) " +
-      "or FLOODCHECK_APP_SECRET with FLOODCHECK_BASE_URL=https://floodcheck-api-production.up.railway.app (direct Railway mode)."
+    "FloodCheck credentials not configured. Set FLOODCHECK_API_KEY (direct https://api.floodcheck.us gateway), " +
+      "FLOODCHECK_RAPIDAPI_KEY (RapidAPI gateway), or FLOODCHECK_APP_SECRET with FLOODCHECK_BASE_URL=https://floodcheck-api-production.up.railway.app."
   );
 }
