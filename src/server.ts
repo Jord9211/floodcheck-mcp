@@ -55,7 +55,7 @@ export function createFloodCheckServer(options?: CreateFloodCheckServerOptions):
 
   const server = new McpServer({
     name: "floodcheck-mcp",
-    version: "3.0.0",
+    version: "3.0.1",
   });
 
   server.registerTool(

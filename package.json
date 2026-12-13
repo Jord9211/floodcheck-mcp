@@ -1,6 +1,7 @@
 {
   "name": "@jordysupport/floodcheck-mcp",
-  "version": "3.0.0",
+  "version": "3.0.1",
+  "mcpName": "io.github.Jord9211/floodcheck-mcp",
   "description": "Open-source Model Context Protocol (MCP) server for FloodCheck API v3.0: FEMA flood zones, SLOSH storm-surge depth, evacuation zones, NRI, CRS discounts, and batch risk.",
   "type": "module",
   "bin": {

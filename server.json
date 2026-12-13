@@ -1,18 +1,19 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Jord9211/floodcheck-mcp",
-  "description": "US flood hazard, BFE freeboard, NOAA SLOSH Cat 1-5 storm surge, CRS discounts, NRI, and batch risk MCP server powered by FloodCheck API v3.0.",
+  "title": "FloodCheck Flood & Surge Risk",
+  "description": "US FEMA flood zones, BFE freeboard, NOAA SLOSH Cat 1-5 surge, CRS discounts, and batch risk MCP.",
   "websiteUrl": "https://floodcheck.us/#developers",
   "repository": {
     "url": "https://github.com/Jord9211/floodcheck-mcp",
     "source": "github"
   },
-  "version": "3.0.0",
+  "version": "3.0.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@jordysupport/floodcheck-mcp",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "transport": {
         "type": "stdio"
       },
