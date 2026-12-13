@@ -11,16 +11,16 @@ Give AI assistants (Claude Desktop, Cursor, Windsurf, Antigravity, custom MCP ag
 | `floodcheck_zone` | `GET /v1/flood-zone` | FEMA NFHL flood zone by `lat` / `lon` (supports `format: "json" \| "geojson"`) |
 | `floodcheck_by_address` | `GET /v1/flood-zone/by-address` | Geocode US address + FEMA NFHL flood zone (`format: "json" \| "geojson"`) |
 | `floodcheck_storm_surge` | `GET /v1/storm-surge` | Multi-state hurricane evacuation zone by `address` or `lat`/`lon` (`format`) |
-| `floodcheck_surge_depth` | `GET /v1/surge-depth` | NOAA/NHC SLOSH MOM inundation depth (CONUS, PR, USVI, HI, SoCal) with optional `category` `1..5` (`format`) |
+| `floodcheck_surge_depth` | `GET /v1/surge-depth` | NOAA/NHC SLOSH MOM inundation depth (CONUS, PR, USVI, HI, SoCal, Guam, American Samoa) with optional `category` `1..5` (`format`) |
 | `floodcheck_risk_summary` | `GET /v1/risk-summary` | Full composite v3.0 risk report + 0-100 score + UI findings (`format`) |
 | `floodcheck_batch_risk` | `POST /v1/risk-summary/batch` | Enrich 1-100 addresses or coordinates in one call (`format: "json" \| "geojson"`) |
 | `floodcheck_credits` | `GET /v1/credits` | Check remaining non-expiring API credits (free call, zero credit charge) |
 
 ## Configuration
 
-### Mode 1: Direct FloodCheck API (Default, Prepaid Credits)
+### Mode 1: Direct FloodCheck API (Default, Free 25-Credit Trial or Prepaid Credits)
 
-Get a non-expiring API key at `https://floodcheck.us/#developers`.
+Get a free `25`-credit instant trial API key (no card required) or non-expiring credit pack at `https://floodcheck.us/#developers`.
 
 | Environment Variable | Default | Description |
 |---|---|---|
