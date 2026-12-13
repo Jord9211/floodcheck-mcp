@@ -1,0 +1,20 @@
+# Smithery configuration for FloodCheck MCP Server
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - floodcheckApiKey
+    properties:
+      floodcheckApiKey:
+        type: string
+        title: FloodCheck API Key
+        description: Direct API key from https://floodcheck.us/#developers (includes 25-credit free trial keys).
+  commandFunction: |-
+    (config) => ({
+      command: "npx",
+      args: ["-y", "@jordysupport/floodcheck-mcp"],
+      env: {
+        FLOODCHECK_API_KEY: config.floodcheckApiKey
+      }
+    })
