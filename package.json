@@ -1,7 +1,7 @@
 {
   "name": "@jordysupport/floodcheck-mcp",
   "version": "3.0.0",
-  "description": "Open-source Model Context Protocol (MCP) server for FloodCheck API v3.0 — FEMA flood zones, SLOSH storm-surge depth, evacuation zones, NRI, CRS discounts, and batch risk.",
+  "description": "Open-source Model Context Protocol (MCP) server for FloodCheck API v3.0: FEMA flood zones, SLOSH storm-surge depth, evacuation zones, NRI, CRS discounts, and batch risk.",
   "type": "module",
   "bin": {
     "floodcheck-mcp": "./dist/index.js"
@@ -23,7 +23,16 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "npm run build && tsc --noEmit",
     "start": "node dist/index.js",
-    "test": "npm run typecheck && node --test tests/mcp.test.ts"
+    "test": "npm run typecheck && node --test tests/mcp.test.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "homepage": "https://floodcheck.us/#developers",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Jord9211/floodcheck-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Jord9211/floodcheck-mcp/issues"
   },
   "keywords": [
     "mcp",

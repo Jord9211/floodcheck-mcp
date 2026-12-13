@@ -63,7 +63,7 @@ export function createFloodCheckServer(options?: CreateFloodCheckServerOptions):
     {
       title: "FloodCheck Flood Zone (Coordinates)",
       description:
-        "Look up the official FEMA NFHL flood zone (Zone, SFHA status, static BFE, vertical datum) for a WGS84 latitude/longitude.",
+        "Look up the informational FEMA NFHL flood zone screening (Zone, SFHA status, static BFE, vertical datum) for a WGS84 latitude/longitude.",
       inputSchema: {
         lat: z.number().min(-90).max(90).describe("Latitude in WGS84 decimal degrees (-90 to 90)."),
         lon: z.number().min(-180).max(180).describe("Longitude in WGS84 decimal degrees (-180 to 180)."),
@@ -85,12 +85,12 @@ export function createFloodCheckServer(options?: CreateFloodCheckServerOptions):
     {
       title: "FloodCheck Flood Zone (By Address)",
       description:
-        "Geocode a US street address (US Census Geocoder with Nominatim fallback) and return its FEMA NFHL flood zone determination.",
+        "Geocode a US street address (US Census Geocoder with Nominatim fallback) and return an informational FEMA NFHL flood zone screening (not an official SFHDF).",
       inputSchema: {
         address: z
           .string()
           .min(5)
-          .describe("US street address, e.g. '326 W Marion Ave, Punta Gorda, FL 33950'."),
+          .describe("US street address, e.g. '80 Broad St, Charleston, SC 29401'."),
         format: formatSchema,
       },
       annotations: readOnlyAnnotations,
@@ -218,6 +218,24 @@ export function createFloodCheckServer(options?: CreateFloodCheckServerOptions):
     async ({ items, format }) => {
       try {
         return okResult(await client.batchRisk({ items, format }));
+      } catch (err) {
+        return errorResult(err);
+      }
+    }
+  );
+
+  server.registerTool(
+    "floodcheck_credits",
+    {
+      title: "FloodCheck API Credit Balance",
+      description:
+        "Check remaining non-expiring API credits for the configured FloodCheck API key (free call, zero credit charge).",
+      inputSchema: {},
+      annotations: readOnlyAnnotations,
+    },
+    async () => {
+      try {
+        return okResult(await client.credits());
       } catch (err) {
         return errorResult(err);
       }

@@ -110,7 +110,7 @@ describe("floodcheck-mcp config resolution", () => {
 });
 
 describe("floodcheck-mcp server tools", () => {
-  it("lists all 6 v3.0 tools", async () => {
+  it("lists all 7 v3.0 tools", async () => {
     const recorded: RecordedRequest[] = [];
     const { client, close } = await connectTestClient({
       env: {},
@@ -122,6 +122,7 @@ describe("floodcheck-mcp server tools", () => {
       assert.deepEqual(names, [
         "floodcheck_batch_risk",
         "floodcheck_by_address",
+        "floodcheck_credits",
         "floodcheck_risk_summary",
         "floodcheck_storm_surge",
         "floodcheck_surge_depth",
@@ -214,23 +215,32 @@ describe("floodcheck-mcp server tools", () => {
     }
   });
 
-  it("sends X-API-Key against api.floodcheck.us in Direct API mode", async () => {
+  it("sends X-API-Key against api.floodcheck.us in Direct API mode and supports floodcheck_credits", async () => {
     const recorded: RecordedRequest[] = [];
     const { client, close } = await connectTestClient({
       env: { FLOODCHECK_API_KEY: "fc_live_abc123" },
-      fetch: createMockFetch(recorded, 200, { risk: { score: 80 } }),
+      fetch: createMockFetch(recorded, 200, { risk: { score: 80 }, credits_remaining: 950 }),
     });
 
     try {
       const res = await client.callTool({
         name: "floodcheck_risk_summary",
-        arguments: { address: "326 W Marion Ave, Punta Gorda, FL 33950" },
+        arguments: { address: "80 Broad St, Charleston, SC 29401" },
       });
       assert.equal(res.isError, undefined);
-      assert.equal(recorded.length, 1);
+
+      const creditsRes = await client.callTool({
+        name: "floodcheck_credits",
+        arguments: {},
+      });
+      assert.equal(creditsRes.isError, undefined);
+
+      assert.equal(recorded.length, 2);
       assert.ok(recorded[0].url.startsWith(`${DEFAULT_API_BASE_URL}/v1/risk-summary?`));
       assert.equal(recorded[0].headers["x-api-key"], "fc_live_abc123");
       assert.equal(recorded[0].headers["x-rapidapi-key"], undefined);
+      assert.equal(recorded[1].url, `${DEFAULT_API_BASE_URL}/v1/credits`);
+      assert.equal(recorded[1].headers["x-api-key"], "fc_live_abc123");
     } finally {
       await close();
     }

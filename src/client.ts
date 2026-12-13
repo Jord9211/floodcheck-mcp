@@ -129,6 +129,10 @@ export class FloodCheckApiClient {
     }
   }
 
+  async credits(): Promise<unknown> {
+    return this.request("GET", "/v1/credits");
+  }
+
   async floodZone(args: { lat: number; lon: number; format?: OutputFormat }): Promise<unknown> {
     validateCoords(args.lat, args.lon);
     const query = new URLSearchParams({

@@ -14,6 +14,7 @@ Give AI assistants (Claude Desktop, Cursor, Windsurf, Antigravity, custom MCP ag
 | `floodcheck_surge_depth` | `GET /v1/surge-depth` | NOAA/NHC SLOSH MOM inundation depth (CONUS, PR, USVI, HI, SoCal) with optional `category` `1..5` (`format`) |
 | `floodcheck_risk_summary` | `GET /v1/risk-summary` | Full composite v3.0 risk report + 0-100 score + UI findings (`format`) |
 | `floodcheck_batch_risk` | `POST /v1/risk-summary/batch` | Enrich 1-100 addresses or coordinates in one call (`format: "json" \| "geojson"`) |
+| `floodcheck_credits` | `GET /v1/credits` | Check remaining non-expiring API credits (free call, zero credit charge) |
 
 ## Configuration
 
@@ -47,13 +48,6 @@ Get a non-expiring API key at `https://floodcheck.us/#developers`.
 | `FLOODCHECK_RAPIDAPI_KEY` | *(required)* | Your RapidAPI subscription key (`X-RapidAPI-Key`) |
 | `FLOODCHECK_RAPIDAPI_HOST` | `floodcheck-api-v1-1.p.rapidapi.com` | RapidAPI host header (`X-RapidAPI-Host`) |
 | `FLOODCHECK_BASE_URL` | `https://floodcheck-api-v1-1.p.rapidapi.com` | RapidAPI gateway URL |
-
-### Mode 3: Direct Railway Origin (Internal App Secret)
-
-| Environment Variable | Default | Description |
-|---|---|---|
-| `FLOODCHECK_BASE_URL` | `https://floodcheck-api-production.up.railway.app` | Direct Railway origin |
-| `FLOODCHECK_APP_SECRET` | *(required)* | `X-Web-App-Secret` header value |
 
 ## Local Build & Test
 
