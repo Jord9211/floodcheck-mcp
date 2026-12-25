@@ -1,5 +1,7 @@
 # @jordysupport/floodcheck-mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-jord9211-floodcheck-mcp-88627724/badge.svg)](https://www.tensorblock.co/mcp/servers/github-jord9211-floodcheck-mcp-88627724)
+
 Open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for **FloodCheck API v3.0** by JordySupport LLC.
 
 Give AI assistants (Claude Desktop, Cursor, Windsurf, Antigravity, custom MCP agents) instant access to US FEMA NFHL flood zones, FIRM panels, LOMA/LOMR map amendments, LiMWA Coastal A flags, USFWS CBRA, FEMA CRS automatic discounts, NOAA/NHC SLOSH storm-surge depths, multi-state evacuation zones, USGS elevation, FEMA NRI tract scores, OpenFEMA disaster history, and batch enrichment.
